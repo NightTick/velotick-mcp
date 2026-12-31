@@ -1,32 +1,42 @@
 # VeloTick MCP
 
-Read [VeloTick](https://velotickdata.com/en) documentation, prices, coverage and free sample schemas from your MCP client. Six public tools need no account or API key. A separate Data status tool is optional. Python 3.10+ runs the server over local stdio with no runtime dependencies or listening port.
+<!-- mcp-name: io.github.NightTick/velotick-mcp -->
+
+Read [VeloTick](https://velotickdata.com/en) Polymarket & Predict.fun millisecond L2 documentation, prices, settlement rules, execution TCA codes and free Parquet sample schemas from your MCP client. Six public tools need no account or API key. A separate Data status tool is optional. Python 3.10+ runs the server over local stdio with no runtime dependencies or listening port.
 
 中文用户可直接问「查找 `twap_60s` 字段，区分结算规则和原生字段首次广播时间」。检索、原文和价格工具支持 `lang="zh"`。六项公开查询无需密钥。请勿把密钥、订单或签名链接交给助手。
 
-## Run v0.1.1 from GitHub
+## Quick start (PyPI or GitHub)
 
-Use Git and [uv](https://docs.astral.sh/uv/guides/tools/) with Python 3.10 or later. The command pins the public [v0.1.1 release](https://github.com/NightTick/velotick-mcp/releases/tag/v0.1.1). This version is distributed through GitHub.
+Use [uv](https://docs.astral.sh/uv/guides/tools/) with Python 3.10 or later. Once `velotick-mcp` is published on PyPI, run directly:
 
 ```sh
-uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
+uvx velotick-mcp
 ```
 
-The server waits silently for newline-delimited JSON-RPC over stdio. The client starts the process for you. The first run needs network access to fetch the source and build tools.
+Or pin the public [v0.1.2 GitHub release](https://github.com/NightTick/velotick-mcp/releases/tag/v0.1.2) directly from Git:
+
+```sh
+uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.2 velotick-mcp
+```
+
+The server waits silently for newline-delimited JSON-RPC over stdio. The client starts the process for you. The first run needs network access to fetch the package.
 
 ### Install with pipx or pip
 
 For a persistent command, use [pipx](https://pipx.pypa.io/).
 
 ```sh
-pipx install git+https://github.com/NightTick/velotick-mcp.git@v0.1.1
+pipx install velotick-mcp
+# or from GitHub:
+pipx install git+https://github.com/NightTick/velotick-mcp.git@v0.1.2
 velotick-mcp
 ```
 
 In an active virtual environment you can use pip and the module entry point.
 
 ```sh
-python -m pip install git+https://github.com/NightTick/velotick-mcp.git@v0.1.1
+python -m pip install velotick-mcp
 python -m velotick_mcp
 ```
 
@@ -47,7 +57,7 @@ The snippets use uvx. For pipx, set the command to the absolute path of the inst
 ### Claude Code
 
 ```sh
-claude mcp add --transport stdio --scope user velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
+claude mcp add --transport stdio --scope user velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.2 velotick-mcp
 ```
 
 ### Cursor
@@ -62,7 +72,7 @@ Add to `.cursor/mcp.json` in a trusted project, or to `~/.cursor/mcp.json` for y
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
+        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.2",
         "velotick-mcp"
       ]
     }
@@ -73,7 +83,7 @@ Add to `.cursor/mcp.json` in a trusted project, or to `~/.cursor/mcp.json` for y
 ### Codex
 
 ```sh
-codex mcp add velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
+codex mcp add velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.2 velotick-mcp
 ```
 
 The equivalent setting goes in `~/.codex/config.toml`.
@@ -83,7 +93,7 @@ The equivalent setting goes in `~/.codex/config.toml`.
 command = "uvx"
 args = [
   "--from",
-  "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
+  "git+https://github.com/NightTick/velotick-mcp.git@v0.1.2",
   "velotick-mcp"
 ]
 ```
@@ -99,7 +109,7 @@ Open **Settings → Developer → Edit Config** and merge into `claude_desktop_c
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
+        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.2",
         "velotick-mcp"
       ]
     }

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.NightTick/velotick-mcp",
+  "title": "VeloTick Prediction Market Data",
+  "description": "Polymarket & Predict.fun L2 book docs, settlement rules, TCA & free Parquet samples",
+  "version": "0.1.2",
+  "websiteUrl": "https://docs.velotickdata.com/en/agents#mcp",
+  "repository": {
+    "url": "https://github.com/NightTick/velotick-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "velotick-mcp",
+      "version": "0.1.2",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "VELOTICK_KEY",
+          "description": "Optional VeloTick Data key for check_account_status only. All 6 public tools work without it.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -4,17 +4,33 @@ build-backend = "hatchling.build"
 
 [project]
 name = "velotick-mcp"
-version = "0.1.1"
-description = "Read-only VeloTick public documentation, catalog and samples over MCP stdio"
+version = "0.1.2"
+description = "Read-only MCP server for Polymarket & Predict.fun millisecond L2 data, settlement rules, execution TCA, and free Parquet samples"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "VeloTick contributors"}]
-keywords = ["mcp", "velotick", "market-data", "parquet"]
+keywords = [
+  "mcp",
+  "mcp-server",
+  "model-context-protocol",
+  "polymarket",
+  "predict-fun",
+  "prediction-markets",
+  "orderbook",
+  "chainlink",
+  "twap",
+  "tca",
+  "market-microstructure",
+  "parquet",
+  "velotick",
+]
 classifiers = [
   "Programming Language :: Python :: 3 :: Only",
   "Topic :: Software Development :: Documentation",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = []
 
@@ -31,7 +47,17 @@ velotick-mcp = "velotick_mcp.__main__:main"
 packages = ["src/velotick_mcp"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/velotick_mcp", "tests", "scripts", "README.md", "LICENSE", "pyproject.toml"]
+only-include = [
+  "src/velotick_mcp",
+  "tests",
+  "scripts",
+  "README.md",
+  "LICENSE",
+  "pyproject.toml",
+  "server.json",
+  "glama.json",
+  "smithery.yaml",
+]
 exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.ruff]
