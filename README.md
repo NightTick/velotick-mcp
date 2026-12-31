@@ -4,12 +4,12 @@ Read [VeloTick](https://velotickdata.com/en) documentation, prices, coverage and
 
 中文用户可直接问「查找 `twap_60s` 字段，区分结算规则和原生字段首次广播时间」。检索、原文和价格工具支持 `lang="zh"`。六项公开查询无需密钥。请勿把密钥、订单或签名链接交给助手。
 
-## Run v0.1.0 from GitHub
+## Run v0.1.1 from GitHub
 
-Use Git and [uv](https://docs.astral.sh/uv/guides/tools/) with Python 3.10 or later. The command pins the public [v0.1.0 release](https://github.com/NightTick/velotick-mcp/releases/tag/v0.1.0). This version is distributed through GitHub.
+Use Git and [uv](https://docs.astral.sh/uv/guides/tools/) with Python 3.10 or later. The command pins the public [v0.1.1 release](https://github.com/NightTick/velotick-mcp/releases/tag/v0.1.1). This version is distributed through GitHub.
 
 ```sh
-uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.0 velotick-mcp
+uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
 ```
 
 The server waits silently for newline-delimited JSON-RPC over stdio. The client starts the process for you. The first run needs network access to fetch the source and build tools.
@@ -19,14 +19,14 @@ The server waits silently for newline-delimited JSON-RPC over stdio. The client 
 For a persistent command, use [pipx](https://pipx.pypa.io/).
 
 ```sh
-pipx install git+https://github.com/NightTick/velotick-mcp.git@v0.1.0
+pipx install git+https://github.com/NightTick/velotick-mcp.git@v0.1.1
 velotick-mcp
 ```
 
 In an active virtual environment you can use pip and the module entry point.
 
 ```sh
-python -m pip install git+https://github.com/NightTick/velotick-mcp.git@v0.1.0
+python -m pip install git+https://github.com/NightTick/velotick-mcp.git@v0.1.1
 python -m velotick_mcp
 ```
 
@@ -47,7 +47,7 @@ The snippets use uvx. For pipx, set the command to the absolute path of the inst
 ### Claude Code
 
 ```sh
-claude mcp add --transport stdio --scope user velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.0 velotick-mcp
+claude mcp add --transport stdio --scope user velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
 ```
 
 ### Cursor
@@ -62,7 +62,7 @@ Add to `.cursor/mcp.json` in a trusted project, or to `~/.cursor/mcp.json` for y
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.0",
+        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
         "velotick-mcp"
       ]
     }
@@ -73,7 +73,7 @@ Add to `.cursor/mcp.json` in a trusted project, or to `~/.cursor/mcp.json` for y
 ### Codex
 
 ```sh
-codex mcp add velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.0 velotick-mcp
+codex mcp add velotick -- uvx --from git+https://github.com/NightTick/velotick-mcp.git@v0.1.1 velotick-mcp
 ```
 
 The equivalent setting goes in `~/.codex/config.toml`.
@@ -83,7 +83,7 @@ The equivalent setting goes in `~/.codex/config.toml`.
 command = "uvx"
 args = [
   "--from",
-  "git+https://github.com/NightTick/velotick-mcp.git@v0.1.0",
+  "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
   "velotick-mcp"
 ]
 ```
@@ -99,7 +99,7 @@ Open **Settings → Developer → Edit Config** and merge into `claude_desktop_c
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.0",
+        "git+https://github.com/NightTick/velotick-mcp.git@v0.1.1",
         "velotick-mcp"
       ]
     }
@@ -117,7 +117,7 @@ Ask “Which public table contains `twap_60s`? Compare the Polymarket 5m settlem
 | --- | --- | --- |
 | `velotick_get_pricing_and_catalog` | `{"lang":"en"}` | Current offers, renewals, coverage dates, trials and payment options |
 | `velotick_search_docs` | `{"query":"twap_60s","lang":"zh","limit":5}` | Ranked matches with paths, lines, excerpts and links |
-| `velotick_read_doc` | `{"path":"data/schema.md","lang":"zh"}` | A complete indexed Markdown page |
+| `velotick_read_doc` | `{"path":"data/schema.md","lang":"zh"}` | A complete indexed Markdown page (including `methodology`, `freshness`, `licensing`, `changelog`) |
 | `velotick_lookup_settlement_rule` | `{"venue":"poly","date_utc":"2026-08-13","period":"5m"}` | Contract window, native broadcast availability and UTC transitions |
 | `velotick_list_public_samples` | `{}` | ZIP links, sizes, checksums, schemas and local DuckDB/Polars queries |
 | `velotick_explain_tca_outcome` | `{"code":"QUEUE_NOT_REACHED"}` | One or all nine outcomes, five matrices, gap flag and queue bounds |

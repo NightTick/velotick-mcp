@@ -133,6 +133,11 @@ class MockHTTP:
             "en/data/settlement.md": RULES,
             "en/tca/outcomes.md": OUTCOMES,
             "en/tca/matrices.md": MATRICES,
+            "en/methodology.md": "# Methodology\nTwo clocks for replay.",
+            "methodology.md": "# 数据方法论\n双时钟回放核验。",
+            "en/freshness.md": "# Freshness\nDaily UTC archive cadence.",
+            "en/licensing.md": "# Licensing\nPersonal vs team commercial terms.",
+            "en/changelog.md": "# Changelog\nRelease history.",
             "SKILL.md": "# Skill\nReview fields.",
         }
         self.routes = {DOCS + k: v for k, v in docs.items()}

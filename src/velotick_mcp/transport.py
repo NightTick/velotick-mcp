@@ -31,6 +31,10 @@ SLUGS = (
     "tca/matrices",
     "tca/tapes",
     "billing",
+    "methodology",
+    "freshness",
+    "licensing",
+    "changelog",
 )
 MARKDOWN = frozenset(
     [f"{prefix}{slug}.md" for prefix in ("", "en/") for slug in SLUGS] + ["SKILL.md"]

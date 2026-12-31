@@ -132,6 +132,10 @@ class ToolTest(unittest.TestCase):
         self.assertFalse(any("TWAP_60S" in url for url in self.http.calls))
 
     def test_index_intersection(self):
+        self.assertIn("en/methodology.md", self.call("read_doc", path="methodology.md")["path"])
+        self.assertIn("方法论", self.call("read_doc", path="methodology.md", lang="zh")["markdown"])
+        for extra_slug in ("freshness.md", "licensing.md", "changelog.md"):
+            self.assertEqual(self.call("read_doc", path=extra_slug)["path"], "en/" + extra_slug)
         self.http.routes[INDEX] += (
             "\n- [X](https://example.invalid/en/ws.md)\n- [bad](" + DOCS + "en/private.md)"
         )
