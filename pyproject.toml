@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "velotick-mcp"
+version = "0.1.0"
+description = "Read-only VeloTick public documentation, catalog and samples over MCP stdio"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{name = "VeloTick contributors"}]
+keywords = ["mcp", "velotick", "market-data", "parquet"]
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Documentation",
+]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/NightTick/velotick-mcp"
+Issues = "https://github.com/NightTick/velotick-mcp/issues"
+Homepage = "https://velotickdata.com/en"
+Documentation = "https://docs.velotickdata.com/en/agents"
+
+[project.scripts]
+velotick-mcp = "velotick_mcp.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/velotick_mcp"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/velotick_mcp", "tests", "scripts", "README.md", "LICENSE", "pyproject.toml"]
+exclude = ["**/__pycache__", "**/*.pyc"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

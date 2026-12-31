@@ -1,0 +1,544 @@
+{
+  "packages": {
+    "1c2846b7197221dc745365a53d95658f285b327a95700517af16e8f632e2ecd4": {
+      "id": "lite",
+      "size_bytes": 61448081,
+      "filename": "velotick-lite-btc5m-1c2846b71972-20261218.zip",
+      "tables": [
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/book_snapshots_1s/2026-12-18.parquet",
+          "rows": 172800,
+          "schema": "book_snapshots_1s"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/markets/2026-12-18.parquet",
+          "rows": 288,
+          "schema": "markets"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/trades/2026-12-18.parquet",
+          "rows": 630433,
+          "schema": "trades"
+        },
+        {
+          "path": "data/canon/shared_ref/cex_leadlag_dvol/BTC/2026-12-18.parquet",
+          "rows": 86400,
+          "schema": "cex_leadlag_dvol"
+        },
+        {
+          "path": "data/canon/shared_ref/oracle_prices/BTC/2026-12-18.parquet",
+          "rows": 86400,
+          "schema": "oracle_prices"
+        }
+      ]
+    },
+    "5874f531ef746a14af84eca5d30e7b4f0ae3f6fd3aafc4ba36903e3fc27ae1ff": {
+      "id": "pro",
+      "size_bytes": 27998874,
+      "filename": "velotick-pro-btc5m-5874f531ef74-20261218.zip",
+      "tables": [
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/book_deltas/2026-12-18.parquet",
+          "rows": 2110904,
+          "schema": "book_deltas"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/book_snapshots_1s/2026-12-18.parquet",
+          "rows": 1800,
+          "schema": "book_snapshots_1s"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/markets/2026-12-18.parquet",
+          "rows": 3,
+          "schema": "markets"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/trades/2026-12-18.parquet",
+          "rows": 4722,
+          "schema": "trades"
+        },
+        {
+          "path": "data/canon/shared_ref/cex_leadlag_dvol/BTC/2026-12-18.parquet",
+          "rows": 900,
+          "schema": "cex_leadlag_dvol"
+        },
+        {
+          "path": "data/canon/shared_ref/oracle_prices/BTC/2026-12-18.parquet",
+          "rows": 901,
+          "schema": "oracle_prices"
+        }
+      ]
+    },
+    "f6b1825d51d879a5ada88e45645e6115727ded0e3a95eae9e7d51deafb330ac0": {
+      "id": "smart_money",
+      "size_bytes": 3081314,
+      "filename": "velotick-smart-money-f6b1825d51d8-20261218.zip",
+      "tables": [
+        {
+          "path": "data/canon/smart_money/poly/wallet_fills/2026-12-18.parquet",
+          "rows": 5000,
+          "schema": "wallet_fills"
+        }
+      ]
+    },
+    "dbd0252f9549499df04fe4824f7f584e844772949b67d639a29e51ec79b4fbca": {
+      "id": "preopen",
+      "size_bytes": 21699010,
+      "filename": "velotick-preopen-btc-eth-5m-dbd0252f9549-20261218.zip",
+      "tables": [
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/markets/2026-12-18.parquet",
+          "rows": 12,
+          "schema": "crypto_preopen.markets"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_1s/2026-12-18.parquet",
+          "rows": 2400,
+          "schema": "preopen_1s"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_anchors/2026-12-18.parquet",
+          "rows": 24,
+          "schema": "preopen_anchors"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_deltas/2026-12-18.parquet",
+          "rows": 607312,
+          "schema": "preopen_deltas"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/markets/2026-12-18.parquet",
+          "rows": 12,
+          "schema": "crypto_preopen.markets"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_1s/2026-12-18.parquet",
+          "rows": 2400,
+          "schema": "preopen_1s"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_anchors/2026-12-18.parquet",
+          "rows": 24,
+          "schema": "preopen_anchors"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_deltas/2026-12-18.parquet",
+          "rows": 129412,
+          "schema": "preopen_deltas"
+        }
+      ]
+    },
+    "0acc66360ead7ee32237b78ef63ec301b94a5cc2babbaa505987775c0d50be76": {
+      "id": "all",
+      "size_bytes": 97439337,
+      "filename": "velotick-all-domains-sample-0acc66360ead-20261218.zip",
+      "tables": [
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/markets/2026-12-18.parquet",
+          "rows": 12,
+          "schema": "crypto_preopen.markets"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_1s/2026-12-18.parquet",
+          "rows": 2400,
+          "schema": "preopen_1s"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_anchors/2026-12-18.parquet",
+          "rows": 24,
+          "schema": "preopen_anchors"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/BTC/5m/preopen_deltas/2026-12-18.parquet",
+          "rows": 607312,
+          "schema": "preopen_deltas"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/markets/2026-12-18.parquet",
+          "rows": 12,
+          "schema": "crypto_preopen.markets"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_1s/2026-12-18.parquet",
+          "rows": 2400,
+          "schema": "preopen_1s"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_anchors/2026-12-18.parquet",
+          "rows": 24,
+          "schema": "preopen_anchors"
+        },
+        {
+          "path": "data/canon/crypto_preopen/poly/ETH/5m/preopen_deltas/2026-12-18.parquet",
+          "rows": 129412,
+          "schema": "preopen_deltas"
+        },
+        {
+          "path": "data/canon/crypto_strike/poly/BTC/strike/book_snapshots_1s/2026-12-18.parquet",
+          "rows": 12600,
+          "schema": "book_snapshots_1s"
+        },
+        {
+          "path": "data/canon/crypto_strike/poly/BTC/strike/markets/2026-12-18.parquet",
+          "rows": 7,
+          "schema": "markets"
+        },
+        {
+          "path": "data/canon/crypto_strike/poly/BTC/strike/trades/2026-12-18.parquet",
+          "rows": 12,
+          "schema": "trades"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/book_deltas/2026-12-18.parquet",
+          "rows": 2110904,
+          "schema": "book_deltas"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/book_snapshots_1s/2026-12-18.parquet",
+          "rows": 172800,
+          "schema": "book_snapshots_1s"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/markets/2026-12-18.parquet",
+          "rows": 288,
+          "schema": "markets"
+        },
+        {
+          "path": "data/canon/crypto_updown/poly/BTC/5m/trades/2026-12-18.parquet",
+          "rows": 630433,
+          "schema": "trades"
+        },
+        {
+          "path": "data/canon/macro_equity/poly/FED_MACRO/event/book_snapshots_1s/2026-12-18.parquet",
+          "rows": 1800,
+          "schema": "book_snapshots_1s"
+        },
+        {
+          "path": "data/canon/macro_equity/poly/FED_MACRO/event/markets/2026-12-18.parquet",
+          "rows": 1,
+          "schema": "markets"
+        },
+        {
+          "path": "data/canon/macro_equity/poly/FED_MACRO/event/trades/2026-12-18.parquet",
+          "rows": 11,
+          "schema": "trades"
+        },
+        {
+          "path": "data/canon/shared_ref/cex_leadlag_dvol/BTC/2026-12-18.parquet",
+          "rows": 86400,
+          "schema": "cex_leadlag_dvol"
+        },
+        {
+          "path": "data/canon/shared_ref/oracle_prices/BTC/2026-12-18.parquet",
+          "rows": 86400,
+          "schema": "oracle_prices"
+        },
+        {
+          "path": "data/canon/smart_money/poly/wallet_fills/2026-12-18.parquet",
+          "rows": 5000,
+          "schema": "wallet_fills"
+        }
+      ]
+    }
+  },
+  "schemas": {
+    "book_snapshots_1s": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "ts_s": "int64",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "token_side": "string",
+      "outcome_label": "string",
+      "capture_tier": "string",
+      "best_bid": "double",
+      "best_ask": "double",
+      "bid_sz_1": "double",
+      "ask_sz_1": "double",
+      "mid_price": "double",
+      "spread": "double",
+      "spread_bps": "double",
+      "microprice": "double",
+      "obi_top3": "double",
+      "ask_depth_52c_usdc": "double",
+      "ask_depth_53c_usdc": "double",
+      "ask_depth_80c_usdc": "double",
+      "bid_prices": "list<element: double>",
+      "bid_sizes": "list<element: double>",
+      "ask_prices": "list<element: double>",
+      "ask_sizes": "list<element: double>"
+    },
+    "markets": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "event_slug": "string",
+      "condition_or_series_id": "string",
+      "token_up_id": "string",
+      "token_down_id": "string",
+      "open_ts_ms": "int64",
+      "close_ts_ms": "int64",
+      "resolved_ts_ms": "int64",
+      "price_to_beat": "double",
+      "settlement_outcome": "int8",
+      "settlement_price": "double",
+      "settlement_regime": "string",
+      "tie_rule": "string",
+      "oracle_source": "string",
+      "twap_window_sec": "int32",
+      "fee_rate_bps": "int32",
+      "fee_exponent": "int8",
+      "maker_rebate_bps": "int32",
+      "rewards_min_size": "double",
+      "rewards_max_spread": "double",
+      "tick_size": "double",
+      "capture_tier": "string",
+      "extra_json": "string"
+    },
+    "trades": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "trade_id": "string",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "token_side": "string",
+      "outcome_label": "string",
+      "taker_side": "string",
+      "price": "double",
+      "size": "double",
+      "notional": "double",
+      "fee_rate_bps": "int32",
+      "tx_hash": "string",
+      "proxy_wallet": "string",
+      "capture_tier": "string"
+    },
+    "cex_leadlag_dvol": {
+      "coin": "string",
+      "ts_s": "int64",
+      "recv_ts_ns": "int64",
+      "bn_spot_open": "double",
+      "bn_spot_high": "double",
+      "bn_spot_low": "double",
+      "bn_spot_close": "double",
+      "bn_spot_bid": "double",
+      "bn_spot_ask": "double",
+      "bn_spot_quote_vol": "double",
+      "bn_spot_tbuy_quote_vol": "double",
+      "tbuy_ratio_1s": "double",
+      "bn_perp_bid": "double",
+      "bn_perp_ask": "double",
+      "perp_spot_basis_bps": "double",
+      "mark_price": "double",
+      "index_price": "double",
+      "funding_rate": "double",
+      "oi_5m": "double",
+      "top_ls_ratio_5m": "double",
+      "cb_bid": "double",
+      "cb_ask": "double",
+      "deribit_dvol": "double"
+    },
+    "oracle_prices": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "ts_s": "int64",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "spot_or_oracle_price": "double",
+      "full_accuracy_value": "string",
+      "raw_scale_decimals": "uint8",
+      "twap_60s": "double",
+      "twap_30s": "double",
+      "twap_vs_spot_bps": "double",
+      "is_carried_forward": "bool",
+      "open": "double",
+      "high": "double",
+      "low": "double",
+      "close": "double",
+      "source": "string"
+    },
+    "book_deltas": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "event_type": "string",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "seq_or_hash": "string",
+      "epoch": "string",
+      "seq": "int64",
+      "token_side": "string",
+      "outcome_label": "string",
+      "capture_tier": "string",
+      "side": "string",
+      "price": "double",
+      "prev_size": "double",
+      "new_size": "double",
+      "delta_size": "double",
+      "best_bid": "double",
+      "best_ask": "double",
+      "bid_sz_1": "double",
+      "ask_sz_1": "double",
+      "microprice": "double",
+      "ofi_l1": "double",
+      "old_tick_size": "double",
+      "tick_size": "double",
+      "gap_reset": "bool",
+      "is_checkpoint": "bool",
+      "bid_prices": "list<element: double>",
+      "bid_sizes": "list<element: double>",
+      "ask_prices": "list<element: double>",
+      "ask_sizes": "list<element: double>"
+    },
+    "wallet_fills": {
+      "domain": "string",
+      "venue": "string",
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "event_slug": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "trade_id": "string",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "outcome_label": "string",
+      "outcome_index": "int8",
+      "taker_side": "string",
+      "price": "double",
+      "size": "double",
+      "notional": "double",
+      "tx_hash": "string",
+      "proxy_wallet": "string",
+      "pseudonym": "string"
+    },
+    "crypto_preopen.markets": {
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "condition_or_series_id": "string",
+      "token_up_id": "string",
+      "token_down_id": "string",
+      "open_ts_ms": "int64",
+      "close_ts_ms": "int64",
+      "price_to_beat": "double",
+      "settlement_price": "double",
+      "settlement_outcome": "int8",
+      "tick_size": "double",
+      "fee_rate_bps": "int64",
+      "preopen_status": "string",
+      "up_anchor_origin": "string",
+      "down_anchor_origin": "string",
+      "preopen_delta_rows": "int64",
+      "seq_gaps_in_t100": "int64",
+      "seq_gaps_warmup": "int64",
+      "preopen_event_rows": "int64",
+      "depth5_seconds": "int64",
+      "depth10_seconds": "int64",
+      "mirror_matches_10": "int64",
+      "mirror_tested_10": "int64",
+      "full_book_checks": "int64",
+      "full_book_mismatches": "int64",
+      "bbo_checks": "int64",
+      "bbo_mismatches": "int64",
+      "sequence_coverage": "string",
+      "quality_notes": "string",
+      "source_tier": "string",
+      "gamma_verified": "bool"
+    },
+    "preopen_1s": {
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "token_side": "string",
+      "asof_ns": "int64",
+      "offset_s": "int64",
+      "ts_s": "int64",
+      "last_recv_ts_ns": "int64",
+      "last_event_index": "int64",
+      "epoch": "string",
+      "seq": "int64",
+      "anchor_origin": "string",
+      "bid_prices": "list<element: double>",
+      "bid_sizes": "list<element: double>",
+      "ask_prices": "list<element: double>",
+      "ask_sizes": "list<element: double>",
+      "mirror_ok_10": "bool"
+    },
+    "preopen_anchors": {
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "token_side": "string",
+      "anchor_ts_ms": "int64",
+      "anchor_recv_ts_ns": "int64",
+      "anchor_origin": "string",
+      "source_book_ts_ms": "int64",
+      "source_book_recv_ts_ns": "int64",
+      "source_book_seq": "int64",
+      "epoch": "string",
+      "seq": "int64",
+      "last_event_index": "int64",
+      "bid_prices": "list<element: double>",
+      "bid_sizes": "list<element: double>",
+      "ask_prices": "list<element: double>",
+      "ask_sizes": "list<element: double>"
+    },
+    "preopen_deltas": {
+      "coin": "string",
+      "period": "string",
+      "market_id": "string",
+      "slug": "string",
+      "condition_or_series_id": "string",
+      "token_id": "string",
+      "token_side": "string",
+      "event_index": "int64",
+      "exchange_ts_ms": "int64",
+      "recv_ts_ns": "int64",
+      "apply_ns": "int64",
+      "epoch": "string",
+      "seq": "int64",
+      "event_type": "string",
+      "side": "string",
+      "price": "double",
+      "prev_size": "double",
+      "new_size": "double",
+      "delta_size": "double",
+      "best_bid": "double",
+      "best_ask": "double",
+      "bid_prices": "list<element: double>",
+      "bid_sizes": "list<element: double>",
+      "ask_prices": "list<element: double>",
+      "ask_sizes": "list<element: double>",
+      "source": "string",
+      "applied": "bool",
+      "phase": "string",
+      "mirror_update": "bool"
+    }
+  }
+}
