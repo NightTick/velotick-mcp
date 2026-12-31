@@ -8,7 +8,7 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 
-from .transport import DOCS, HTTPS, INDEX, MARKDOWN, require, sensitive
+from .transport import DOCS, HTTPS, INDEX, MARKDOWN, Fault, require, sensitive
 
 _ENTRY = re.compile(
     r"^- \[([^\]\n]{1,100})\]\(https://docs\.velotickdata\.com/([A-Za-z0-9/]+\.md)\)$", re.MULTILINE
@@ -77,11 +77,20 @@ class Documents:
             cached = self._cache.get(url)
             if not fresh and cached and self.clock() < cached[0]:
                 return cached[1]
-            text = self.http.text(url)
+            try:
+                text = self.http.text(url)
+            except Fault as fault:
+                if cached is not None and fault.code in {"timeout", "unavailable"}:
+                    return cached[1]
+                raise
+            except (TimeoutError, OSError):
+                if cached is not None:
+                    return cached[1]
+                raise
             require(not sensitive(text), "sensitive_content")
             if url != INDEX:
                 require(text.startswith(("# ", "---\n")))
-            # Validate before caching. Expired entries are never served during outages.
+            # Validate before caching. Serve previously verified docs only on transient timeouts/5xx.
             if url == INDEX:
                 require(any(p in MARKDOWN for _, p in _ENTRY.findall(text)))
             self._cache[url] = self.clock() + self.ttl, text

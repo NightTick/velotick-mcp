@@ -102,7 +102,9 @@ _SECRET = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----)"
 )
 _URL = re.compile(r"""(?i)(?:https?|wss)://[^\s<>"'`)\]]+""")
-_PUBLIC_QUERY = re.compile(r"(?:lang=(?:en|zh)|coins=[A-Z,]+(?:&mode=1s)?)")
+_PUBLIC_PARAM = r"(?:lang=(?:en|zh)|coins=[A-Z,]+|mode=(?:1s|fast))"
+_PUBLIC_QUERY = re.compile(rf"{_PUBLIC_PARAM}(?:&{_PUBLIC_PARAM})*")
+_PROXY_VARS = ("HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy", "HTTP_PROXY", "http_proxy")
 
 
 def sensitive(text: str) -> bool:
@@ -134,9 +136,66 @@ def _context() -> ssl.SSLContext:
     return ctx
 
 
+def _bypass_proxy(hostname: str, port: int) -> bool:
+    no_proxy = os.environ.get("NO_PROXY")
+    if no_proxy is None:
+        no_proxy = os.environ.get("no_proxy", "")
+    host = hostname.lower().rstrip(".")
+    for raw in no_proxy.split(","):
+        entry = raw.strip().lower()
+        if not entry:
+            continue
+        if entry == "*":
+            return True
+        entry_host, sep, entry_port = entry.rpartition(":")
+        if sep and entry_port.isdigit() and "]" not in entry_port:
+            if int(entry_port) != port:
+                continue
+        else:
+            entry_host = entry
+        domain = entry_host.strip("[]").lstrip(".").rstrip(".")
+        if domain and (host == domain or host.endswith("." + domain)):
+            return True
+    return False
+
+
+def _resolve_proxy(hostname: str, port: int) -> tuple[str, int] | None:
+    if _bypass_proxy(hostname, port):
+        return None
+    raw = next(
+        (v.strip() for k in _PROXY_VARS if (v := os.environ.get(k)) and v.strip()),
+        "",
+    )
+    if not raw:
+        return None
+    if "://" not in raw:
+        raw = "http://" + raw
+    parsed = urlsplit(raw)
+    try:
+        proxy_port = parsed.port
+    except ValueError:
+        raise Fault("unavailable") from None
+    require(
+        parsed.scheme.lower() == "http"
+        and bool(parsed.hostname)
+        and parsed.username is None
+        and parsed.password is None
+        and "@" not in parsed.netloc
+        and parsed.path in ("", "/")
+        and not parsed.query
+        and not parsed.fragment,
+        "unavailable",
+    )
+    resolved_port = proxy_port if proxy_port is not None else 80
+    require(1 <= resolved_port <= 65535, "unavailable")
+    return parsed.hostname, resolved_port
+
+
 def _fetch(url: str) -> str:
     require(url in _PUBLIC or url == ME, "invalid_path")
     target = urlsplit(url)
+    require(bool(target.hostname), "invalid_path")
+    target_port = target.port or 443
     headers = {
         "Accept": "text/markdown, text/plain" if url in _TEXT else "application/json",
         "User-Agent": f"VeloTick-MCP/{__version__}",
@@ -149,11 +208,18 @@ def _fetch(url: str) -> str:
         headers["Authorization"] = "Bearer " + key
         headers["Cache-Control"] = "no-store"
 
-    # No proxy, cookie jar, environment auth, redirect handling, DNS target override or retry.
+    # Optional unauthenticated HTTP CONNECT proxy only; no cookie jar, proxy auth, redirects or retries.
+    proxy = _resolve_proxy(target.hostname, target_port)
     try:
-        connection = http.client.HTTPSConnection(
-            target.hostname, timeout=_TIMEOUT, context=_context()
-        )
+        if proxy is not None:
+            connection = http.client.HTTPSConnection(
+                proxy[0], proxy[1], timeout=_TIMEOUT, context=_context()
+            )
+            connection.set_tunnel(target.hostname, target_port)
+        else:
+            connection = http.client.HTTPSConnection(
+                target.hostname, timeout=_TIMEOUT, context=_context()
+            )
         try:
             deadline = monotonic() + _TIMEOUT
             connection.request("GET", target.path, headers=headers)

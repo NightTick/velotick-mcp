@@ -9,6 +9,7 @@ from importlib.resources import files
 
 from .transport import DATA, DOCS, HTTPS, SAMPLES, integer, require
 
+SAMPLE_CDN = "https://samples.velotickdata.com"
 _PREFIXES = {
     "lite": "lite-btc5m",
     "pro": "pro-btc5m",
@@ -31,7 +32,10 @@ def inventory(http: HTTPS) -> list[dict]:
         )
         require(match is not None)
         path = "/v1/sample/" + filename
-        require(row["url"] == path and integer(row["size_bytes"]) > 0)
+        direct_url = DATA + path
+        cdn_url = f"{SAMPLE_CDN}/{filename}"
+        url = row["url"]
+        require(url in (path, direct_url, cdn_url) and integer(row["size_bytes"]) > 0)
         seen.add(pack)
         result.append(
             {
@@ -40,7 +44,7 @@ def inventory(http: HTTPS) -> list[dict]:
                 "sha256": digest,
                 "date_utc": datetime.strptime(match[1], "%Y%m%d").date().isoformat(),
                 "size_bytes": row["size_bytes"],
-                "download_url": DATA + path,
+                "download_url": cdn_url if url == cdn_url else direct_url,
             }
         )
     return result

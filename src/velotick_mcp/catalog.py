@@ -165,8 +165,18 @@ def _offers(catalog: dict, tca: str, ws: str, zh: bool) -> list[dict]:
             item["renewal_days"] = _number(
                 prefix + r"\d+ days, \$[\d.]+ per (\d+)-day renewal", tca
             )
-        elif product == "ws" and sku == "single_coin":
-            item["term_days"] = _number(r"to activate (\d+) days and lock", ws)
+        elif product == "ws" and name:
+            term = (
+                integer(row["term_days"])
+                if row.get("term_days") is not None
+                else _number(r"to activate (\d+) days and lock", ws)
+            )
+            item["term_days"] = term
+            item["renewal_days"] = (
+                integer(row["renewal_days"])
+                if row.get("renewal_days") is not None
+                else (term if row["renewal_minor"] is not None else None)
+            )
         result.append(item)
     require({o["product"] for o in result} == set(_PLANS))
     return result

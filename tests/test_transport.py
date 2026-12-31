@@ -1,14 +1,19 @@
+import http.client
 import io
 import json
 import os
+import socket
 import ssl
+import threading
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from email.message import Message
 from unittest.mock import patch
 
 from velotick_mcp.tools import Tools
-from velotick_mcp.transport import CATALOG, DOCS, HTTPS, INDEX, ME, Fault, _context
+from velotick_mcp.transport import CATALOG, DOCS, HTTPS, INDEX, ME, Fault, _context, sensitive
+
+_REAL_HTTPS_CONNECTION = http.client.HTTPSConnection
 
 
 class Response(io.BytesIO):
@@ -30,7 +35,18 @@ class TransportTests(unittest.TestCase):
         self.addCleanup(factory.stop)
         self.fake = self.connection.return_value
         self.canary = "invalid-" + "test-only" * 3
-        env = patch.dict(os.environ, {"VELOTICK_KEY": self.canary})
+        clean_env = {
+            "VELOTICK_KEY": self.canary,
+            "HTTPS_PROXY": "",
+            "https_proxy": "",
+            "ALL_PROXY": "",
+            "all_proxy": "",
+            "HTTP_PROXY": "",
+            "http_proxy": "",
+            "NO_PROXY": "",
+            "no_proxy": "",
+        }
+        env = patch.dict(os.environ, clean_env)
         env.start()
         self.addCleanup(env.stop)
         self.http = HTTPS()
@@ -150,3 +166,125 @@ class TransportTests(unittest.TestCase):
             self.fake.getresponse.return_value = response
             with self.assertRaises(Fault):
                 self.http.json(CATALOG)
+
+    def test_proxy_connect_precedence_and_no_proxy(self):
+        self.fake.getresponse.return_value = Response(b"{}", "application/json")
+        with patch.dict(
+            os.environ,
+            {
+                "HTTPS_PROXY": "http://127.0.0.1:7897",
+                "ALL_PROXY": "http://127.0.0.1:9999",
+                "HTTP_PROXY": "http://127.0.0.1:8888",
+            },
+        ):
+            self.assertEqual(self.http.json(CATALOG), {})
+        self.assertEqual(self.connection.call_args.args, ("127.0.0.1", 7897))
+        self.fake.set_tunnel.assert_called_once_with("tca.velotickdata.com", 443)
+        self.assertEqual(self.fake.request.call_args.args, ("GET", "/api/v1/checkout/catalog"))
+        self.assertNotIn("Proxy-Authorization", self.fake.request.call_args.kwargs["headers"])
+
+        self.connection.reset_mock()
+        self.fake.set_tunnel.reset_mock()
+        self.fake.getresponse.return_value = Response(b"{}", "application/json")
+        with patch.dict(os.environ, {"ALL_PROXY": "127.0.0.1:7890"}):
+            self.assertEqual(self.http.json(CATALOG), {})
+        self.assertEqual(self.connection.call_args.args, ("127.0.0.1", 7890))
+        self.fake.set_tunnel.assert_called_once_with("tca.velotickdata.com", 443)
+
+        for no_proxy in ("*", "velotickdata.com", ".velotickdata.com", "tca.velotickdata.com:443"):
+            self.connection.reset_mock()
+            self.fake.set_tunnel.reset_mock()
+            self.fake.getresponse.return_value = Response(b"{}", "application/json")
+            with patch.dict(
+                os.environ, {"HTTPS_PROXY": "http://127.0.0.1:7897", "NO_PROXY": no_proxy}
+            ):
+                self.assertEqual(self.http.json(CATALOG), {})
+            self.assertEqual(self.connection.call_args.args, ("tca.velotickdata.com",))
+            self.fake.set_tunnel.assert_not_called()
+
+        self.connection.reset_mock()
+        self.fake.set_tunnel.reset_mock()
+        self.fake.getresponse.return_value = Response(b"{}", "application/json")
+        with patch.dict(
+            os.environ,
+            {
+                "http_proxy": "http://proxy.local:3128",
+                "no_proxy": "docs.velotickdata.com, tca.velotickdata.com:8443",
+            },
+        ):
+            self.assertEqual(self.http.json(CATALOG), {})
+        self.assertEqual(self.connection.call_args.args, ("proxy.local", 3128))
+        self.fake.set_tunnel.assert_called_once_with("tca.velotickdata.com", 443)
+
+    def test_proxy_rejects_credentials_and_invalid_urls(self):
+        secret_proxy = f"http://user:{self.canary}@127.0.0.1:7897"
+        for bad in (
+            secret_proxy,
+            "socks5://127.0.0.1:7897",
+            "https://127.0.0.1:7897",
+            "http://127.0.0.1:7897/custom",
+            "http://127.0.0.1:7897?x=1",
+            "http://127.0.0.1:7897#frag",
+            "http://127.0.0.1:99999",
+            "http://127.0.0.1:notaport",
+        ):
+            with patch.dict(os.environ, {"HTTPS_PROXY": bad}):
+                result = Tools(self.http).call("velotick_list_public_samples", {})
+                self.assertEqual(result["structuredContent"]["error"]["code"], "unavailable")
+                self.assertNotIn(self.canary, str(result))
+        self.connection.assert_not_called()
+
+    def test_real_http_connect_tunnel_wire_handshake(self):
+        captured = []
+        listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        port = listener.getsockname()[1]
+
+        def proxy_once():
+            conn, _ = listener.accept()
+            with conn:
+                captured.append(conn.recv(1024).decode("latin-1"))
+                conn.sendall(b"HTTP/1.1 502 Bad Gateway\r\n\r\n")
+            listener.close()
+
+        worker = threading.Thread(target=proxy_once, daemon=True)
+        worker.start()
+        with (
+            patch("velotick_mcp.transport.http.client.HTTPSConnection", _REAL_HTTPS_CONNECTION),
+            patch.dict(os.environ, {"HTTPS_PROXY": f"http://127.0.0.1:{port}"}),
+        ):
+            with self.assertRaises(Fault) as ctx:
+                self.http.json(CATALOG)
+            self.assertEqual(ctx.exception.code, "unavailable")
+        worker.join(timeout=2)
+        self.assertTrue(
+            captured and captured[0].startswith("CONNECT tca.velotickdata.com:443 HTTP/")
+        )
+
+    def test_public_query_modes_and_secret_rejection(self):
+        for allowed in (
+            "https://ws.velotickdata.com/buy?lang=en",
+            "https://ws.velotickdata.com/buy?lang=zh",
+            "https://ws.velotickdata.com/v1/latest?coins=BTC,ETH",
+            "wss://ws.velotickdata.com/v1/stream?mode=1s",
+            "wss://ws.velotickdata.com/v1/stream?mode=fast",
+            "wss://ws.velotickdata.com/v1/stream?coins=BTC,ETH&mode=1s",
+            "wss://ws.velotickdata.com/v1/stream?coins=BTC,ETH&mode=fast",
+            "wss://ws.velotickdata.com/v1/stream?mode=fast&coins=BTC",
+            "https://ws.velotickdata.com/guide?lang=zh&mode=fast",
+        ):
+            with self.subTest(allowed=allowed):
+                self.assertFalse(sensitive(f"# Guide\n{allowed}\n"))
+
+        for blocked in (
+            "wss://ws.velotickdata.com/v1/stream?coins=BTC&mode=fast&key=abc",
+            "wss://ws.velotickdata.com/v1/stream?coins=BTC&token=abc",
+            "wss://ws.velotickdata.com/v1/stream?auth=secret",
+            "https://ws.velotickdata.com/buy?lang=en&access_token=abc",
+            "https://ws.velotickdata.com/buy?api_key=abc",
+            "wss://ws.velotickdata.com/v1/stream?mode=raw",
+            "https://ws.velotickdata.com/buy?lang=fr",
+        ):
+            with self.subTest(blocked=blocked):
+                self.assertTrue(sensitive(f"# Guide\n{blocked}\n"))

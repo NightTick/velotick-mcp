@@ -45,8 +45,8 @@ TOOLS = [
     ),
     _tool(
         "search_docs",
-        "Search official public Markdown locally by field, term or phrase. "
-        "Use the returned path and language with velotick_read_doc. Never send credentials.",
+        "Search indexed VeloTick Markdown docs locally by field name, term, or phrase. "
+        "Pass the returned path and lang to velotick_read_doc. Never send credentials.",
         {
             "query": {"type": "string", "minLength": 1, "maxLength": 128},
             "lang": _LANG,
@@ -63,8 +63,9 @@ TOOLS = [
     ),
     _tool(
         "lookup_settlement_rule",
-        "Look up Up/Down rules by UTC day. Distinguish contract "
-        "windows, native fields and source transitions. Unsupported evidence is unknown.",
+        "Return the Crypto Up/Down contract settlement rule (such as spot, 30s TWAP, 60s TWAP, "
+        "or candle close) for a UTC date, plus whether native TWAP columns were broadcast on "
+        "that date. Returns unknown when unverified.",
         {
             "venue": {
                 "type": "string",
@@ -89,14 +90,14 @@ TOOLS = [
     ),
     _tool(
         "list_public_samples",
-        "List public ZIP links, byte sizes, SHA-256, verified Parquet "
-        "schemas and DuckDB/Polars examples. No archive download.",
+        "List public sample ZIP URLs, byte sizes, SHA-256 checksums, verified Parquet "
+        "schemas, and local DuckDB/Polars starter queries without downloading archives.",
         {},
     ),
     _tool(
         "explain_tca_outcome",
-        "Explain one or all nine PolyMicro outcome codes, five matrices, "
-        "gap_affected and queue bounds from public guides. No order data.",
+        "Explain one or all nine PolyMicro execution TCA outcome codes, the five statistical "
+        "matrices, gap_affected, and queue bounds from public docs. Accepts no private order data.",
         {
             "code": {
                 "type": ["string", "null"],
@@ -108,8 +109,9 @@ TOOLS = [
     ),
     _tool(
         "check_account_status",
-        "Optional private Data status. Call only on user request. "
-        "Uses host VELOTICK_KEY with read-only GET /v1/me. No input or activation.",
+        "Read optional Data subscription status and daily signing quota via GET /v1/me using "
+        "VELOTICK_KEY from the host environment. Call only when requested by the user. "
+        "Accepts no key arguments and never activates pending keys.",
         {},
     ),
 ]

@@ -1,13 +1,15 @@
 import json
 import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from fixtures_public import MockHTTP
 
 from velotick_mcp.documents import Documents
+from velotick_mcp.samples import SAMPLE_CDN
 from velotick_mcp.tools import TOOLS, Tools
-from velotick_mcp.transport import CATALOG, COVERAGE, DOCS, INDEX, ME, QUALITY, SAMPLES, Fault
+from velotick_mcp.transport import CATALOG, COVERAGE, DATA, DOCS, INDEX, ME, QUALITY, SAMPLES, Fault
 
 
 class ToolTest(unittest.TestCase):
@@ -45,6 +47,10 @@ class ToolTest(unittest.TestCase):
         data = self.call(get)
         self.assertEqual(len(data["offers"]), 9)
         products = {o["sku"]: o for o in data["offers"]}
+        self.assertEqual(products["single_coin"]["term_days"], 30)
+        self.assertEqual(products["single_coin"]["renewal_days"], 30)
+        self.assertEqual(products["all_coins"]["term_days"], 30)
+        self.assertEqual(products["all_coins"]["renewal_days"], 30)
         self.assertEqual(products["web_only"]["price_usd"], "19")
         self.assertEqual(products["full_access"]["renewal_usd"], "29")
         self.assertEqual(products["full_access"]["term_days"], 30)
@@ -144,22 +150,52 @@ class ToolTest(unittest.TestCase):
         self.call("search_docs", query="fields")
         self.assertFalse(any("example.invalid" in u or "private.md" in u for u in self.http.calls))
 
-    def test_ttl_and_no_stale(self):
+    def test_ttl_and_stale_fallback_on_transient_errors(self):
         now = [0]
         self.tools.docs = Documents(self.http, ttl=10, clock=lambda: now[0])
+        self.tools.actions["velotick_search_docs"] = self.tools.docs.search
+        self.tools.actions["velotick_read_doc"] = self.tools.docs.read
         docs = self.tools.docs
         url = DOCS + "en/data/schema.md"
         first = docs.read("data/schema.md")
         now[0] = 9
         self.assertEqual(first, docs.read("data/schema.md"))
         self.assertEqual(self.http.calls.count(url), 1)
+
+        # Warm search cache, then expire TTL and simulate transient timeout/5xx on one doc.
+        self.call("search_docs", query="twap_60s")
         now[0] = 10
-        self.http.routes[url] = TimeoutError()
-        with self.assertRaises(TimeoutError):
-            docs.read("data/schema.md")
-        self.http.routes[url] = "# New"
-        self.assertEqual(docs.read("data/schema.md")["markdown"], "# New")
-        self.assertEqual(self.http.calls.count(INDEX), 2)
+        for transient in (TimeoutError(), OSError(), Fault("timeout"), Fault("unavailable")):
+            self.http.routes[url] = transient
+            self.assertEqual(docs.read("data/schema.md"), first)
+            hits = self.call("search_docs", query="twap_60s")["results"]
+            self.assertEqual(hits[0]["path"], "en/data/schema.md")
+
+        # Stale fallback does not extend TTL; next healthy call refreshes immediately.
+        self.http.routes[url] = "# New\n| `twap_60s` | float | updated |\n"
+        self.assertTrue(docs.read("data/schema.md")["markdown"].startswith("# New"))
+
+        # Non-transient security or format errors still fail closed after TTL expiry.
+        now[0] = 25
+        for fatal in (Fault("sensitive_content"), Fault("invalid_source"), Fault("redirect")):
+            self.http.routes[url] = fatal
+            with self.assertRaises(Fault) as ctx:
+                docs.read("data/schema.md")
+            self.assertEqual(ctx.exception.code, fatal.code)
+
+        # Pricing survives transient docs hiccups once terms were cached, without caching live prices.
+        self.http.routes[url] = first["markdown"]
+        warm_tools = Tools(self.http)
+        warm_pricing = warm_tools.call("velotick_get_pricing_and_catalog", {})
+        self.assertFalse(warm_pricing["isError"])
+        self.http.routes[DOCS + "en/ws.md"] = Fault("unavailable")
+        self.http.routes[CATALOG]["offers"][0]["amount_minor"] = 27 * 10**6
+        fallback_pricing = warm_tools.call("velotick_get_pricing_and_catalog", {})
+        self.assertFalse(fallback_pricing["isError"])
+        offers = {o["sku"]: o for o in fallback_pricing["structuredContent"]["offers"]}
+        self.assertEqual(offers["single_coin"]["price_usd"], "27")
+        self.assertEqual(offers["single_coin"]["term_days"], 30)
+        self.assertEqual(offers["all_coins"]["renewal_days"], 30)
 
     def test_ssrf_and_language(self):
         for path in (
@@ -345,6 +381,37 @@ class ToolTest(unittest.TestCase):
         item["url"] += "?sig=" + "not-real"
         failed = self.call("list_public_samples", "invalid_source")
         self.assertNotIn("not-real", str(failed))
+
+    def test_cdn_and_direct_sample_urls(self):
+        packages = self.http.routes[SAMPLES]["packages"]
+        packages[0]["url"] = f"{SAMPLE_CDN}/{packages[0]['filename']}"
+        packages[1]["url"] = f"{DATA}/v1/sample/{packages[1]['filename']}"
+        result = self.call("list_public_samples")["packages"]
+        self.assertEqual(result[0]["download_url"], f"{SAMPLE_CDN}/{packages[0]['filename']}")
+        self.assertEqual(result[1]["download_url"], f"{DATA}/v1/sample/{packages[1]['filename']}")
+
+        for bad_url in (
+            f"http://samples.velotickdata.com/{packages[0]['filename']}",
+            f"{SAMPLE_CDN}/other.zip",
+            f"{SAMPLE_CDN}/{packages[0]['filename']}?token=secret",
+            f"https://evil.velotickdata.com/{packages[0]['filename']}",
+        ):
+            packages[0]["url"] = bad_url
+            self.call("list_public_samples", "invalid_source")
+
+    def test_ws_unknown_term_and_readme_hygiene(self):
+        self.http.routes[DOCS + "en/ws.md"] = "# Stream\nTerms moved."
+        offers = {o["sku"]: o for o in self.call("get_pricing_and_catalog")["offers"]}
+        self.assertEqual(offers["single_coin"]["term_days"], "unknown")
+        self.assertEqual(offers["single_coin"]["renewal_days"], "unknown")
+        self.assertEqual(offers["all_coins"]["term_days"], "unknown")
+        self.assertEqual(offers["all_coins"]["renewal_days"], "unknown")
+
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        self.assertIn("<!-- mcp-name: io.github.NightTick/velotick-mcp -->", readme)
+        self.assertNotIn("—", readme)
+        for tool in TOOLS:
+            self.assertNotIn("—", tool["description"])
 
     def test_missing_key_does_nothing(self):
         self.assertFalse(self.call("check_account_status")["configured"])
